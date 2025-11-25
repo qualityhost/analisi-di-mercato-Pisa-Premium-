@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Investitore: Pisa "Vista Torre"</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Tuscan Calm -->
+    <!-- Application Structure Plan: Ho scelto una struttura a schede (Tabs) per questo SPA. Questa architettura è ideale per un investitore che ha bisogno di navigare tra diverse sezioni di un'analisi complessa (Overview, Mercato, Concorrenza, Strategia) in modo non lineare. L'utente atterra su una Dashboard con i KPI principali e può poi approfondire a piacimento. Le interazioni (grafici e filtri) sono contenute all'interno di ogni scheda, rendendo l'esplorazione pulita e focalizzata. Questa struttura è superiore a un lungo report lineare perché permette un accesso immediato ai dati e alle conclusioni strategiche. -->
+    <!-- Visualization & Content Choices: 1) Seasonality (Report Info) -> Goal: Change -> Viz: Line Chart (Chart.js) -> Interaction: Hover -> Justification: Mostra i picchi e le valli di occupazione e prezzo. 2) Tourist Origin (Report Info) -> Goal: Compare -> Viz: Pie Chart (Chart.js) -> Interaction: Hover -> Justification: Immediata comprensione della dipendenza dal mercato estero. 3) Price Comparison (Report Info) -> Goal: Compare -> Viz: Grouped Bar Chart (Chart.js) -> Interaction: Hover -> Justification: Evidenzia visivamente l'enorme opportunità di premium pricing per la "Vista Torre" rispetto alla media. 4) Key Dates (Report Info) -> Goal: Organize -> Viz: HTML List/Grid -> Interaction: Read -> Justification: Calendario di facile consultazione per la pianificazione. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #0d9488;
+            color: #0d9488;
+            font-weight: 600;
+        }
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .kpi-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .kpi-title {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 2.25rem;
+            color: #0d9488;
+            font-weight: 700;
+        }
+        .kpi-delta {
+            font-size: 1rem;
+            color: #374151;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <header class="mb-6">
+            <h1 class="text-4xl font-bold text-teal-800">Dashboard Investitore Immobiliare</h1>
+            <p class="text-xl text-gray-600">Analisi di Mercato Turistico: Pisa (Focus: Premium "Vista Torre")</p>
+        </header>
+
+        <nav class="flex border-b border-gray-200 mb-6">
+            <button class="tab-btn py-3 px-4 md:px-6 text-sm md:text-base" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn py-3 px-4 md:px-6 text-sm md:text-base" data-tab="mercato">Mercato & Domanda</button>
+            <button class="tab-btn py-3 px-4 md:px-6 text-sm md:text-base" data-tab="competitor">Offerta & Competitor</button>
+            <button class="tab-btn py-3 px-4 md:px-6 text-sm md:text-base" data-tab="strategia">Strategia & Azioni</button>
+        </nav>
+
+        <main>
+            
+            <div id="dashboard" class="tab-content active">
+                <h2 class="text-2xl font-semibold text-teal-700 mb-4">Panoramica KPI e Stagionalità</h2>
+                <p class="mb-6 text-gray-600">
+                    Questa sezione fornisce una visione d'insieme dei principali indicatori di performance e stagionalità per il mercato degli affitti brevi a Pisa. I dati "Premium Vista Torre" sono stime basate sull'unicità della sua offerta.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
+                    <div class="kpi-card">
+                        <span class="kpi-title">Occupazione Media (Pisa)</span>
+                        <div class="kpi-value">~68%</div>
+                        <div class="kpi-delta">Media annua stimata</div>
+                    </div>
+                    <div class="kpi-card border-2 border-teal-500">
+                        <span class="kpi-title">Occupazione Stimata (Premium Vista)</span>
+                        <div class="kpi-value">75-80%</div>
+                        <div class="kpi-delta">Potenziale annuo con USP</div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">ADR Medio (Bilocale Pisa)</span>
+                        <div class="kpi-value">€115</div>
+                        <div class="kpi-delta">Media per un bilocale standard</div>
+                    </div>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-lg p-4 md:p-6 mb-8">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Andamento Mensile: Occupazione vs. Prezzo Medio (ADR)</h3>
+                    <p class="text-gray-600 mb-4">
+                        Il grafico evidenzia il divario di prezzo tra l'ADR di mercato (linea grigia) e il potenziale ADR della sua proprietà esclusiva (linea verde scuro).
+                        Il prezzo Premium stimato qui è basato su un modello a 2.5x - 3x la media di mercato.
+                    </p>
+                    <div class="chart-container h-96">
+                        <canvas id="occupationPriceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Confronto Stagionalità (Occupazione Stimata)</h3>
+                    <p class="text-gray-600 mb-4">
+                        Pisa gode di una stagione di picco lunga (aprile-ottobre). La sua USP "Vista Torre" le permette di mantenere un'occupazione più alta della media anche nei mesi di spalla.
+                    </p>
+                    <div class="chart-container h-96">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mercato" class="tab-content">
+                <h2 class="text-2xl font-semibold text-teal-700 mb-4">Analisi del Mercato e della Domanda</h2>
+                <p class="mb-6 text-gray-600">
+                    Comprendere chi visita Pisa e perché è fondamentale. La città è una destinazione "iconica" globale, non solo una tappa. Questo guida una domanda costante, prevalentemente internazionale, con motivazioni chiare e una forte dipendenza dai canali di prenotazione online.
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Arrivi e Presenze (Stime 2024)</h3>
+                        <ul class="space-y-3 text-gray-700">
+                            <li><strong class="text-gray-900">Arrivi Totali Annui:</strong> ~2.1 Milioni</li>
+                            <li><strong class="text-gray-900">Presenze (Pernottamenti):</strong> ~4.5 Milioni</li>
+                            <li><strong class="text-gray-900">Permanenza Media:</strong> 2.1 notti (soggiorni brevi, tipici delle città d'arte iconiche)</li>
+                            <li><strong class="text-gray-900">Picco:</strong> Aprile - Settembre</li>
+                            <li><strong class="text-gray-900">Bassa Stagione:</strong> Gennaio, Febbraio, Novembre</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Provenienza Turisti</h3>
+                        <div class="chart-container h-72">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Motivazioni e Tendenze</h3>
+                        <strong class="block text-gray-900 mb-2">Motivazioni Principali:</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700 mb-4">
+                            <li><strong>Cultura (Iconica):</strong> Visita a Piazza dei Miracoli (90% dei visitatori).</li>
+                            <li><strong>Base per la Toscana:</strong> Hub per gite a Lucca, Firenze, Cinque Terre.</li>
+                            <li><strong>Enogastronomia:</strong> Esperienza culinaria toscana.</li>
+                            <li><strong>Eventi:</strong> Luminara, concerti, mostre.</li>
+                        </ul>
+                        <strong class="block text-gray-900 mb-2">Trend Emergenti:</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700">
+                            <li><strong>Turismo Esperienziale:</strong> Richiesta di corsi di cucina, tour privati.</li>
+                            <li><strong>Soggiorni "Instagrammabili":</strong> La vista è un driver di prenotazione.</li>
+                            <li><strong>Crescita Mercati Extra-UE:</strong> Forte ritorno di USA, Canada e Asia.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Canali e Recensioni</h3>
+                        <strong class="block text-gray-900 mb-2">Canali di Prenotazione Dominanti:</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700 mb-4">
+                            <li><strong>Booking.com:</strong> Dominante (stima 60-70% del mercato).</li>
+                            <li><strong>Airbnb:</strong> Molto forte (stima 20-30%), specialmente per appartamenti.</li>
+                            <li><strong>Expedia Group:</strong> Rilevante per il mercato USA.</li>
+                        </ul>
+                        <strong class="block text-gray-900 mb-2">Analisi Recensioni Medie:</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700">
+                            <li><strong>Punti Apprezzati:</strong> Posizione, vicinanza alla Torre, check-in facile.</li>
+                            <li><strong>Criticità Comuni:</strong> Rumore (ZTL), arredi datati, bagni piccoli, difficoltà di parcheggio.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="competitor" class="tab-content">
+                <h2 class="text-2xl font-semibold text-teal-700 mb-4">Analisi dell'Offerta e dei Competitor</h2>
+                <p class="mb-6 text-gray-600">
+                    Il mercato pisano è saturo di offerte di medio e basso livello (B&B, affittacamere standard). Questo crea un'enorme opportunità nel segmento premium. Il grafico sottostante mostra la differenza di prezzo stimata tra un immobile standard e la sua potenziale offerta "Premium Vista Torre", che si posiziona come un prodotto di lusso unico.
+                    <strong class="text-red-600">NOTA: I prezzi "Premium Vista Torre" sono stati rialzati (Rispetto a V2) per riflettere il potenziale massimo di un'offerta unica al mondo (USP).</strong>
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Analisi Prezzi (ADR) e Occupazione per Tipologia</h3>
+                        <p class="text-gray-600 mb-4">
+                            L'unicità della "Vista Torre" giustifica un posizionamento di prezzo significativamente superiore, che intercetta una domanda disposta a pagare un extra per un'esperienza irripetibile. L'occupazione per queste unità premium si stima più alta, specialmente in bassa stagione.
+                        </p>
+                        <div class="chart-container h-96">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Analisi Competitor (Strutture Extra-Alberghiere)</h3>
+                        <strong class="block text-gray-900 mb-2">Punti di Forza (Competitor Standard):</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700 mb-4">
+                            <li>Posizione centrale.</li>
+                            <li>Prezzi competitivi (segmento budget/mid-range).</li>
+                            <li>Flessibilità (check-in automatici).</li>
+                        </ul>
+                        <strong class="block text-gray-900 mb-2">Punti di Debolezza (Competitor Standard):</strong>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700">
+                            <li><strong>Assenza di Differenziazione:</strong> Arredi standard (spesso IKEA).</li>
+                            <li><strong>Servizio Assente:</strong> Esperienza impersonale, nessun servizio extra.</li>
+                            <li><strong>Rumorosità e Comfort:</strong> Spesso in palazzi vecchi e rumorosi.</li>
+                            <li><strong>Nessuna "Vista":</strong> La maggior parte non ha affacci rilevanti.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="strategia" class="tab-content">
+                <h2 class="text-2xl font-semibold text-teal-700 mb-4">Analisi Strategica e Piano d'Azione</h2>
+                <p class="mb-6 text-gray-600">
+                    Questa sezione finale traduce l'analisi di mercato in una strategia operativa per un investitore che possiede (o gestisce) appartamenti con 4 viste sulla Torre. L'obiettivo non è competere sul prezzo, ma dominare il segmento lusso della città.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6 space-y-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Strategia d'Ingresso Consigliata</h3>
+                        <p class="text-gray-700">La strategia vincente è il <strong>Posizionamento Premium di Lusso</strong>. Non sta vendendo un letto, sta vendendo un'esperienza "Iconica".</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Modello:</strong> Ideale è <strong>"Comprare per Mettere a Reddito"</strong> o <strong>"Property Management"</strong> di altre proprietà simili. L'affitto e subaffitto è meno indicato per un posizionamento di lusso che richiede controllo totale sulla proprietà e sull'arredo.</li>
+                            <li><strong>Target Profittevole:</strong> <strong>Coppie internazionali ad alta capacità di spesa</strong> (lune di miele, anniversari, proposte di matrimonio) e <strong>piccole famiglie benestanti</strong> (USA, Canada, Australia, Asia) che cercano un'esperienza memorabile.</li>
+                            <li><strong>Immobili Chiave:</strong> <strong>Bilocali e Trilocali</strong>. Devono avere arredi di design, finiture di lusso (es. lenzuola di alta gamma, macchina caffè premium, domotica) che siano all'altezza della vista esterna.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6 space-y-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Punti Differenzianti Chiave</h3>
+                        <p class="text-gray-700">Come emergere in un mercato saturo.</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>1. La Vista (USP Assoluto):</strong> Tutta la comunicazione, le foto e l'arredo devono ruotare attorno alle 4 viste sulla Torre. Fotografo professionista obbligatorio.</li>
+                            <li><strong>2. Servizio 5 Stelle:</strong> Offrire un servizio "concierge" (virtuale o fisico): prenotazione transfer, ristoranti, tour privati, welcome basket con eccellenze toscane.</li>
+                            <li><strong>3. Interior Design di Lusso:</strong> L'interno deve eguagliare l'esterno. No arredi standard. Collaborare con un interior designer.</li>
+                            <li><strong>4. Brand Unico:</strong> Creare un brand per gli appartamenti (es. "Le Logge sulla Torre") invece di un annuncio generico.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6 space-y-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Canali di Acquisizione</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Sito Web Diretto:</strong> Essenziale per disintermediare, mostrare foto professionali e gestire il brand (con booking engine).</li>
+                            <li><strong>OTA Selezionate:</strong> Airbnb (puntando a "Plus" o "Luxe"), Booking.com (con programma "Preferred" o "Genius Livello Alto").</li>
+                            <li><strong>Luxury Travel Agencies:</strong> Contattare agenzie di viaggio di lusso e tour operator specializzati in Italia.</li>
+                            <li><strong>Social Media:</strong> Instagram e Pinterest focalizzati sulla vista e sull'esperienza di lusso (non sul prezzo).</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white shadow-lg rounded-lg p-4 md:p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Calendario Opportunità (Eventi 2026)</h3>
+                        <p class="text-gray-700 mb-4">Date chiave per massimizzare l'ADR (prezzi di picco).</p>
+                        <ul class="space-y-3 text-gray-700">
+                            <li><strong>Marzo (25):</strong> Capodanno Pisano (Festa locale)</li>
+                            <li><strong>Aprile (18-21):</strong> Pasqua 2026 (Altissima stagione)</li>
+                            <li><strong>Aprile (25):</strong> Festa della Liberazione (Ponte)</li>
+                            <li><strong>Maggio (1):</strong> Festa dei Lavoratori (Ponte)</li>
+                            <li><strong>Giugno (2):</strong> Festa della Repubblica (Ponte)</li>
+                            <li><strong>Giugno (16):</strong> <strong class="text-teal-700">Luminara di San Ranieri</strong> (Evento top, ADR 3x)</li>
+                            <li><strong>Giugno (17):</strong> Palio di San Ranieri</li>
+                            <li><strong>Luglio-Agosto:</strong> Concerti estivi (Piazza dei Cavalieri)</li>
+                            <li><strong>Agosto (15):</strong> Ferragosto (Altissima stagione)</li>
+                            <li><strong>Settembre:</strong> Mostre a Palazzo Blu (Inizio)</li>
+                            <li><strong>Novembre (1):</strong> Ognissanti (Ponte)</li>
+                            <li><strong>Dicembre (8):</strong> Immacolata (Ponte)</li>
+                            <li><strong>Dicembre (15 circa):</strong> Pisa Marathon</li>
+                            <li><strong>Dicembre (23-31):</strong> Natale e Capodanno (Altissima stagione)</li>
+                        </ul>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-teal-800 text-white shadow-lg rounded-lg p-6 md:p-8">
+                        <h3 class="text-2xl font-semibold text-white mb-4">Piano d'Azione Pratico (5 Mosse Chiave)</h3>
+                        <ol class="list-decimal list-inside space-y-3 text-lg">
+                            <li>
+                                <strong>Brand & Positioning "Iconic":</strong> Definire un brand di lusso. Investire il 10-15% del budget in interior design e fotografia professionale focalizzata sulle 4 viste.
+                            </li>
+                            <li>
+                                <strong>Strategia di Pricing "Premium":</strong> Impostare un ADR base (Bilocale: €280-350; Trilocale: €400-500) e utilizzare un software di pricing dinamico per aumentare i prezzi del 100-200% durante le date del "Calendario Opportunità".
+                            </li>
+                            <li>
+                                <strong>Implementare il Servizio "Concierge":</strong> Creare un pacchetto di benvenuto e una rete di partner (NCC, ristoranti, guide turistiche) per offrire servizi a 5 stelle.
+                            </li>
+                            <li>
+                                <strong>Lancio Multi-Canale Selettivo:</strong> Creare un sito web diretto. Contemporaneamente, lanciare su Airbnb e Booking.com con foto e descrizioni premium, puntando da subito a recensioni a 5 stelle.
+                            </li>
+                            <li>
+                                <strong>Sfruttare l'USP per Disintermediare:</strong> Usare i canali social (Instagram) e l'esperienza positiva degli ospiti per spingerli a prenotare direttamente dal suo sito per soggiorni futuri o per referral.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            function setupTabs() {
+                const tabButtons = document.querySelectorAll('.tab-btn');
+                const tabContents = document.querySelectorAll('.tab-content');
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const tabId = button.getAttribute('data-tab');
+
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+
+                        tabContents.forEach(content => {
+                            if (content.id === tabId) {
+                                content.classList.add('active');
+                            } else {
+                                content.classList.remove('active');
+                            }
+                        });
+
+                        // Re-render charts when switching to the tab containing them to ensure responsiveness
+                        if (tabId === 'dashboard') {
+                            renderOccupationPriceChart();
+                            renderSeasonalityChart();
+                        } else if (tabId === 'mercato') {
+                            renderOriginChart();
+                        } else if (tabId === 'competitor') {
+                            renderPriceChart();
+                        }
+                    });
+                });
+                
+                if (tabButtons.length > 0) {
+                    tabButtons[0].click();
+                }
+            }
+            
+            // Dati stimati (media mercato Pisa)
+            const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+            const avgOccupation = [35, 40, 60, 75, 80, 85, 82, 85, 80, 70, 45, 50]; // %
+            const avgADR = [85, 90, 105, 120, 130, 150, 145, 155, 140, 125, 95, 100]; // € (Media Mercato)
+            // Nuovi ADR stimati per il potenziale Premium "Vista Torre" (basati su un Bilocale/Trilocale alto)
+            const premiumADR = [212, 225, 262, 336, 364, 450, 464, 496, 392, 325, 237, 270];
+
+            function renderOccupationPriceChart() {
+                const ctx = document.getElementById('occupationPriceChart')?.getContext('2d');
+                if (!ctx) return;
+
+                // Destroy existing chart if it exists
+                if (window.occupationPriceChartInstance) {
+                    window.occupationPriceChartInstance.destroy();
+                }
+
+                window.occupationPriceChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Occupazione Media Pisa (%)',
+                                data: avgOccupation,
+                                backgroundColor: '#14b8a6', // Teal light
+                                yAxisID: 'y',
+                                order: 3
+                            },
+                            {
+                                label: 'Prezzo Medio ADR Mercato (€)',
+                                data: avgADR,
+                                borderColor: '#9ca3af', // Gray
+                                backgroundColor: 'transparent',
+                                type: 'line',
+                                fill: false,
+                                yAxisID: 'y1',
+                                tension: 0.4,
+                                order: 2
+                            },
+                            {
+                                label: 'ADR Potenziale Premium Vista (€)',
+                                data: premiumADR,
+                                borderColor: '#0d9488', // Teal dark
+                                backgroundColor: 'transparent',
+                                type: 'line',
+                                fill: false,
+                                yAxisID: 'y1',
+                                tension: 0.4,
+                                order: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Occupazione (%)'
+                                },
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%'
+                                    }
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'ADR (€)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false,
+                                },
+                                beginAtZero: false,
+                                max: 500, // Impostato un massimo più alto per riflettere i prezzi premium
+                                ticks: {
+                                    callback: function(value) {
+                                        return '€' + value
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderSeasonalityChart() {
+                const ctx = document.getElementById('seasonalityChart')?.getContext('2d');
+                if (!ctx) return;
+
+                if (window.seasonalityChartInstance) {
+                    window.seasonalityChartInstance.destroy();
+                }
+
+                const premiumOccupation = [45, 50, 70, 85, 90, 95, 92, 95, 90, 80, 55, 65];
+
+                window.seasonalityChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Occupazione Media Pisa (%)',
+                                data: avgOccupation,
+                                borderColor: '#9ca3af',
+                                backgroundColor: 'rgba(156, 163, 175, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Occupazione Premium "Vista Torre" (%)',
+                                data: premiumOccupation,
+                                borderColor: '#0d9488',
+                                backgroundColor: 'rgba(13, 148, 136, 0.2)',
+                                fill: true,
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%'
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderOriginChart() {
+                const ctx = document.getElementById('originChart')?.getContext('2d');
+                if (!ctx) return;
+                
+                if (window.originChartInstance) {
+                    window.originChartInstance.destroy();
+                }
+
+                const data = {
+                    labels: ['Mercato Straniero (Extra-UE Dominante)', 'Mercato Italiano'],
+                    datasets: [{
+                        data: [65, 35],
+                        backgroundColor: ['#0d9488', '#14b8a6', '#9ca3af'],
+                    }]
+                };
+
+                window.originChartInstance = new Chart(ctx, {
+                    type: 'pie',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.parsed + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderPriceChart() {
+                const ctx = document.getElementById('priceChart')?.getContext('2d');
+                if (!ctx) return;
+
+                if (window.priceChartInstance) {
+                    window.priceChartInstance.destroy();
+                }
+
+                // VALORI AGGIORNATI per la stima Premium Vista Torre
+                const data = {
+                    labels: ['Bilocale (1BD)', 'Trilocale (2BD)', 'Quadrilocale (3BD)'],
+                    datasets: [
+                        {
+                            label: 'ADR Medio Pisa (€)',
+                            data: [115, 170, 240],
+                            backgroundColor: '#9ca3af',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'ADR Premium "Vista Torre" (€) - Nuova Stima Potenziale',
+                            data: [280, 400, 550],
+                            backgroundColor: '#0d9488',
+                            borderRadius: 4
+                        }
+                    ]
+                };
+
+                window.priceChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return '€' + value
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': €' + context.parsed.y;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            setupTabs();
+            // I grafici vengono renderizzati all'attivazione della prima tab ('dashboard') tramite setupTabs().
+        });
+    </script>
+</body>
+</html>
